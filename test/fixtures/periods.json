@@ -1,0 +1,31 @@
+{
+    "niedersachsen": [
+        {"id": 5515, "name": "Tag der Arbeit", "type": "public_holiday", "starts_on": "2027-05-01", "ends_on": "2027-05-01", "location_id": 10, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5531, "name": "Christi Himmelfahrt", "type": "public_holiday", "starts_on": "2027-05-06", "ends_on": "2027-05-06", "location_id": 10, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5821, "name": "Himmelfahrt", "type": "school_vacation", "starts_on": "2027-05-07", "ends_on": "2027-05-07", "location_id": 10, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 5158, "name": "Sommer", "type": "school_vacation", "starts_on": "2027-07-08", "ends_on": "2027-08-18", "location_id": 10, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 5547, "name": "Pfingstmontag", "type": "public_holiday", "starts_on": "2027-05-17", "ends_on": "2027-05-17", "location_id": 10, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5991, "name": "Pfingsten", "type": "school_vacation", "starts_on": "2027-05-18", "ends_on": "2027-05-18", "location_id": 10, "is_public_holiday": false, "is_school_vacation": true}
+    ],
+    "baden-wuerttemberg": [
+        {"id": 5459, "name": "Neujahrstag", "type": "public_holiday", "starts_on": "2027-01-01", "ends_on": "2027-01-01", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 4635, "name": "Allerheiligen", "type": "public_holiday", "starts_on": "2026-11-01", "ends_on": "2026-11-01", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 4610, "name": "Tag der Deutschen Einheit", "type": "public_holiday", "starts_on": "2026-10-03", "ends_on": "2026-10-03", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5603, "name": "Heilige Drei Könige", "type": "public_holiday", "starts_on": "2027-01-06", "ends_on": "2027-01-06", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5115, "name": "Weihnachten", "type": "school_vacation", "starts_on": "2026-12-23", "ends_on": "2027-01-09", "location_id": 2, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 4641, "name": "1. Weihnachtstag", "type": "public_holiday", "starts_on": "2026-12-25", "ends_on": "2026-12-25", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5114, "name": "Herbst", "type": "school_vacation", "starts_on": "2026-10-26", "ends_on": "2026-10-30", "location_id": 2, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 4657, "name": "2. Weihnachtstag", "type": "public_holiday", "starts_on": "2026-12-26", "ends_on": "2026-12-26", "location_id": 2, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5810, "name": "Herbst", "type": "school_vacation", "starts_on": "2026-10-31", "ends_on": "2026-10-31", "location_id": 2, "is_public_holiday": false, "is_school_vacation": true}
+    ],
+    "sachsen": [
+        {"id": 5519, "name": "Tag der Arbeit", "type": "public_holiday", "starts_on": "2027-05-01", "ends_on": "2027-05-01", "location_id": 14, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5535, "name": "Christi Himmelfahrt", "type": "public_holiday", "starts_on": "2027-05-06", "ends_on": "2027-05-06", "location_id": 14, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5824, "name": "Himmelfahrt", "type": "school_vacation", "starts_on": "2027-05-07", "ends_on": "2027-05-07", "location_id": 14, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 6012, "name": "Pfingsten", "type": "school_vacation", "starts_on": "2027-05-15", "ends_on": "2027-05-18", "location_id": 14, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 5551, "name": "Pfingstmontag", "type": "public_holiday", "starts_on": "2027-05-17", "ends_on": "2027-05-17", "location_id": 14, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5175, "name": "Ostern", "type": "school_vacation", "starts_on": "2027-03-26", "ends_on": "2027-04-02", "location_id": 14, "is_public_holiday": false, "is_school_vacation": true},
+        {"id": 5487, "name": "Karfreitag", "type": "public_holiday", "starts_on": "2027-03-26", "ends_on": "2027-03-26", "location_id": 14, "is_public_holiday": true, "is_school_vacation": false},
+        {"id": 5503, "name": "Ostermontag", "type": "public_holiday", "starts_on": "2027-03-29", "ends_on": "2027-03-29", "location_id": 14, "is_public_holiday": true, "is_school_vacation": false}
+    ]
+}
