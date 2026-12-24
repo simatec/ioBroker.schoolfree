@@ -4,28 +4,8 @@ const utils = require('@iobroker/adapter-core');
 const axios = require('axios');
 const fs = require('node:fs');
 const tools = require('./lib/tools');
+const { API_URL, updatePeriods } = require('./lib/api');
 const { calculateStates, toIsoDay } = require('./lib/holidays');
-
-const schoolfreeURL = 'https://www.mehr-schulferien.de/api/v2.1';
-
-const FEDERAL_STATE_SLUGS = {
-    2: 'baden-wuerttemberg',
-    3: 'bayern',
-    4: 'berlin',
-    5: 'brandenburg',
-    6: 'bremen',
-    7: 'hamburg',
-    8: 'hessen',
-    9: 'mecklenburg-vorpommern',
-    10: 'niedersachsen',
-    11: 'nordrhein-westfalen',
-    12: 'rheinland-pfalz',
-    13: 'saarland',
-    14: 'sachsen',
-    15: 'sachsen-anhalt',
-    16: 'schleswig-holstein',
-    17: 'thueringen',
-};
 
 let timerRequest;
 
@@ -80,40 +60,6 @@ function stopSchoolfree() {
     }, 30000);
 }
 
-/** 
- * Resolves the location type path and slug for a given location ID by checking federal states, counties, cities, and schools in that order.
- *
- * @param {string|number} locationId
- * @returns {{ locationTypePath: string, slug: string }|null}
- */
-async function resolveLocationPath(locationId) {
-    const id = parseInt(locationId);
-
-    if (FEDERAL_STATE_SLUGS[id]) {
-        return { locationTypePath: 'federal-states', slug: FEDERAL_STATE_SLUGS[id] };
-    }
-
-    const locationTypes = ['counties', 'cities', 'schools'];
-    for (const locType of locationTypes) {
-        try {
-            const response = await axios({
-                method: 'get',
-                url: `${schoolfreeURL}/${locType}`,
-                responseType: 'json',
-            });
-            if (response && response.data && response.data.data) {
-                const found = response.data.data.find(d => d.id == id);
-                if (found) {
-                    return { locationTypePath: locType, slug: found.slug };
-                }
-            }
-        } catch (e) {
-            adapter.log.debug(`resolveLocationPath: error querying ${locType}: ${e}`);
-        }
-    }
-    return null;
-}
-
 async function locationsUpdate() {
     try {
         const locationTypes = [
@@ -131,7 +77,7 @@ async function locationsUpdate() {
             try {
                 const response = await axios({
                     method: 'get',
-                    url: `${schoolfreeURL}/${locType.path}`,
+                    url: `${API_URL}/${locType.path}`,
                     responseType: 'json',
                 });
 
@@ -165,13 +111,12 @@ async function locationsUpdate() {
 
 async function checkState() {
 
-    const now = new Date();
     let federalStateId = adapter.config.federalState;
     let effectiveLocationId = federalStateId;
-    let searchLocation = [];
+    let locations = [];
 
     try {
-        const locations = require('./admin/locations.json');
+        locations = require('./admin/locations.json');
 
         if (adapter.config.schools && adapter.config.schools !== 'allschools' && adapter.config.schools !== '') {
             const found = locations.filter(d => d.id == adapter.config.schools);
@@ -193,50 +138,36 @@ async function checkState() {
         adapter.log.debug(`schoolfree: locations.json not readable, using federalState only: ${e}`);
     }
 
-    const locationPath = await resolveLocationPath(effectiveLocationId);
-    if (!locationPath) {
-        adapter.log.warn(`schoolfree: could not resolve slug for location id ${effectiveLocationId}`);
-        stopSchoolfree();
-        return;
+    await updatePeriods({
+        locationId: Number(effectiveLocationId),
+        locations,
+        startDate: toIsoDay(new Date()),
+        cacheFile: `${utils.getAbsoluteInstanceDataDir(adapter)}/periods.json`,
+        onPeriods: setHolidayStates,
+        delay: ms => adapter.delay(ms),
+        log: adapter.log,
+    });
+    stopSchoolfree();
+}
+
+/**
+ * Calculates and sets the info states
+ *
+ * @param {object[]} periods periods of the API
+ * @returns {boolean} false if there is no upcoming holiday in the periods
+ */
+function setHolidayStates(periods) {
+    const states = calculateStates(periods, new Date(), adapter.config.ignorePublicHoliday);
+    if (!states) {
+        adapter.log.warn('schoolfree: no upcoming holiday data found');
+        return false;
     }
 
-    // request API v2.1 from www.mehr-schulferien.de
-    try {
-        const _content = await axios({
-            method: 'get',
-            url: `${schoolfreeURL}/${locationPath.locationTypePath}/${locationPath.slug}/periods`,
-            params: {
-                start_date: toIsoDay(now),
-            },
-            responseType: 'json',
-        });
-        const content = _content.data;
-        adapter.log.debug(`schoolfree request periods done`);
-
-        if (content && content.data !== undefined) {
-            const states = calculateStates(content.data, now, adapter.config.ignorePublicHoliday);
-
-            if (!states) {
-                adapter.log.warn('schoolfree: no upcoming holiday data found');
-                stopSchoolfree();
-                return;
-            }
-
-            for (const [id, val] of Object.entries(states)) {
-                adapter.setState(id, { val, ack: true });
-            }
-            adapter.log.debug(`states: ${JSON.stringify(states)}`);
-
-            adapter.log.info('schoolfree request done');
-            stopSchoolfree();
-        } else {
-            adapter.log.warn(`schoolfree request error... API not reachable!!`);
-            stopSchoolfree();
-        }
-    } catch (e) {
-        adapter.log.warn(`schoolfree request error... API not reachable: ${e}`);
-        stopSchoolfree();
+    for (const [id, val] of Object.entries(states)) {
+        adapter.setState(id, { val, ack: true });
     }
+    adapter.log.debug(`states: ${JSON.stringify(states)}`);
+    return true;
 }
 
 function fillLocation() {
