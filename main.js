@@ -41,6 +41,14 @@ function startAdapter(options) {
         }
     });
 
+    // the controller does not end a running instance with a schedule if its settings are changed or it is
+    // stopped, so end it here to not use the old settings any longer
+    adapter.on('objectChange', (id) => {
+        if (id === `system.adapter.${adapter.namespace}`) {
+            adapter.stop();
+        }
+    });
+
     // is called if a subscribed state changes
     adapter.on('stateChange', (id, state) => {
         if (state) {
@@ -213,6 +221,7 @@ function delOldObjects() {
 
 function main() {
     //locationsUpdate(); // only for update locations.json
+    adapter.subscribeForeignObjects(`system.adapter.${adapter.namespace}`);
     delOldObjects();
     if (adapter.config.federalState !== 'none') {
         fillLocation();

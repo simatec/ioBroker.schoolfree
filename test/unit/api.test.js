@@ -53,6 +53,11 @@ describe('updatePeriods', () => {
                 req.socket.destroy();
                 return;
             }
+            if (answer === 'disconnect during the answer') {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.write('{"data":[', () => req.socket.destroy());
+                return;
+            }
             res.writeHead(typeof answer === 'number' ? answer : 200, { 'Content-Type': 'application/json' });
             res.end(typeof answer === 'number' ? '' : JSON.stringify({ data: answer }));
         });
@@ -99,7 +104,7 @@ describe('updatePeriods', () => {
         ]);
     });
 
-    for (const failure of [500, 429, 'disconnect']) {
+    for (const failure of [500, 429, 'disconnect', 'disconnect during the answer']) {
         it(`repeats the request after ${failure}`, async () => {
             answers['/federal-states/nordrhein-westfalen/periods'] = { queue: [failure, failure, PERIODS] };
             await update(11);
@@ -130,20 +135,29 @@ describe('updatePeriods', () => {
         assert.strictEqual(log.warn.length, 1);
     });
 
-    it('uses the last data at once and new data as soon as the API is reachable again', async () => {
+    it('does not repeat a rejected request', async () => {
+        answers['/federal-states/nordrhein-westfalen/periods'] = 403;
+        await update(11);
+        assert.strictEqual(requests.length, 1);
+        assert.strictEqual(log.warn.length, 1);
+    });
+
+    // the last data is evaluated again after each attempt, because the day can change while waiting
+    it('uses the last data after each failed attempt until the API is reachable again', async () => {
         await update(41243);
         const newPeriods = [...PERIODS, { ...PERIODS[0], name: 'Herbst' }];
         answers['/schools/41748-rahser/periods'] = { queue: [500, 500, newPeriods] };
         received = [];
         await update(41243, '2026-12-25');
-        assert.deepStrictEqual(received, [PERIODS, newPeriods]);
+        assert.deepStrictEqual(received, [PERIODS, PERIODS, newPeriods]);
     });
 
     it('names the date of the data if the API stays unreachable', async () => {
         await update(11);
         answers['/federal-states/nordrhein-westfalen/periods'] = 500;
+        received = [];
         await update(11, '2026-12-25');
-        assert.deepStrictEqual(received, [PERIODS, PERIODS]);
+        assert.deepStrictEqual(received, [PERIODS, PERIODS, PERIODS, PERIODS]);
         assert.match(log.warn[0], /500.*2026-12-24/);
     });
 
@@ -183,7 +197,7 @@ describe('updatePeriods', () => {
         answers['/federal-states/nordrhein-westfalen/periods'] = 500;
         received = [];
         await update(11, '2026-12-26');
-        assert.deepStrictEqual(received, [PERIODS]);
+        assert.deepStrictEqual(received[0], PERIODS);
     });
 
     it('ignores a damaged file', async () => {

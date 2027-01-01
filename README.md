@@ -59,6 +59,7 @@ When the adapter crashes or an other Code error happens, this error message that
 ### **WORK IN PROGRESS**
 * (Schimi1983) Failed requests time out and are repeated up to three times
 * (Schimi1983) The data of the last successful request is used while the API is not reachable
+* (Schimi1983) Changed settings are used at once, even if the adapter is waiting for the next attempt
 * (Schimi1983) The nightly search for the configured county, city or school is no longer necessary
 * (Schimi1983) One-day school vacations are detected when public holidays are ignored
 * (Schimi1983) Fix `info.tomorrow` on the day the clocks change and when a public holiday and a vacation start on the same day
