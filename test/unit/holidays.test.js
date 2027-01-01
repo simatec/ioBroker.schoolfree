@@ -1,5 +1,8 @@
 'use strict';
 
+// the CI runs in UTC, but the change of the clocks has to be tested
+process.env.TZ = 'Europe/Berlin';
+
 const assert = require('node:assert');
 const { calculateStates, toIsoDay } = require('../../lib/holidays');
 // answers of https://www.mehr-schulferien.de/api/v2.1/federal-states/<state>/periods, shortened to a few months
